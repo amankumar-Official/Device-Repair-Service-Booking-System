@@ -16,6 +16,17 @@ export interface SendEmailOtpResponse {
   expiresAt: string;
 }
 
+export interface VerifyEmailOtpRequest {
+  email: string;
+  emailOtp: string;
+  otpToken: string;
+}
+
+export interface VerifyEmailOtpResponse {
+  email: string;
+  verified: boolean;
+}
+
 export interface RegisterCustomerRequest {
   fullName: string;
   phone: string;

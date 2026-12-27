@@ -8,6 +8,8 @@ import com.techvisit.dto.auth.RegisterCustomerRequest;
 import com.techvisit.dto.auth.RegisterCustomerResponse;
 import com.techvisit.dto.auth.SendEmailOtpRequest;
 import com.techvisit.dto.auth.SendEmailOtpResponse;
+import com.techvisit.dto.auth.VerifyEmailOtpRequest;
+import com.techvisit.dto.auth.VerifyEmailOtpResponse;
 import com.techvisit.exception.UnauthorizedException;
 import com.techvisit.security.TechVisitUserPrincipal;
 import com.techvisit.service.AuthService;
@@ -111,6 +113,15 @@ public class AuthController {
         return ResponseEntity.ok()
                 .cacheControl(CacheControl.noStore())
                 .body(emailOtpService.sendCustomerRegistrationOtp(request));
+    }
+
+    @PostMapping("/register/verify-email-otp")
+    public ResponseEntity<VerifyEmailOtpResponse> verifyRegistrationEmailOtp(
+            @Valid @RequestBody VerifyEmailOtpRequest request
+    ) {
+        return ResponseEntity.ok()
+                .cacheControl(CacheControl.noStore())
+                .body(emailOtpService.checkRegistrationOtp(request));
     }
 
     @PostMapping("/register")

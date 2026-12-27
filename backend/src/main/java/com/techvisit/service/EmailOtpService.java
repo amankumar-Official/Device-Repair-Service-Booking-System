@@ -2,6 +2,8 @@ package com.techvisit.service;
 
 import com.techvisit.dto.auth.SendEmailOtpRequest;
 import com.techvisit.dto.auth.SendEmailOtpResponse;
+import com.techvisit.dto.auth.VerifyEmailOtpRequest;
+import com.techvisit.dto.auth.VerifyEmailOtpResponse;
 import com.techvisit.exception.BadRequestException;
 import com.techvisit.exception.ConflictException;
 import com.techvisit.repository.UserRepository;
@@ -52,6 +54,16 @@ public class EmailOtpService {
         mailSender.sendRegistrationOtp(normalizedEmail, request.fullName(), rawOtp, OTP_EXPIRY_MINUTES);
 
         return new SendEmailOtpResponse(normalizedEmail, signedToken, expiresAt);
+    }
+
+    /**
+     * Validates a registration email OTP without consuming its nonce so the frontend can offer an
+     * explicit Verify OTP action before submitting account creation.
+     */
+    public VerifyEmailOtpResponse checkRegistrationOtp(VerifyEmailOtpRequest request) {
+        String normalizedEmail = request.email().trim().toLowerCase(Locale.ROOT);
+        verifyRegistrationOtp(normalizedEmail, request.emailOtp(), request.otpToken());
+        return new VerifyEmailOtpResponse(normalizedEmail, true);
     }
 
     public VerifiedOtpReceipt verifyRegistrationOtp(String normalizedEmail, String rawOtp, String otpToken) {

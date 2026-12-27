@@ -261,13 +261,18 @@ describe('Staff Login, Admin Dashboard, Phone Intake & Technician Controls', () 
       totalPages: 0,
     });
     httpMock.expectOne('/api/users/technicians').flush([
-      { id: 2, fullName: 'Rohan Verma', specialty: 'Laptops', active: true },
+      { id: 2, fullName: 'Rohan Verma', specialty: 'Laptops', active: true, rating: { average: 0, count: 0 } },
+      { id: 3, fullName: 'Priya Nair', specialty: 'Phones', active: true, rating: { average: 5, count: 1 } },
     ]);
 
     await fixture.whenStable();
     fixture.detectChanges();
     const dashEl = fixture.nativeElement as HTMLElement;
     expect(dashEl.textContent).toContain('Rohan Verma');
+    expect(dashEl.textContent).toContain('Priya Nair');
+    expect(dashEl.textContent).not.toContain('Closed Invoice Value');
+    expect(dashEl.textContent).not.toContain('No ratings yet');
+    expect(dashEl.textContent).toContain('5.0 / 5 · 1 review');
     expect(dashEl.textContent).not.toContain('Overdue Unclaimed');
     expect(dashEl.textContent).not.toContain('Review unclaimed jobs');
     expect(dashEl.querySelector('app-review-moderation')).toBeNull();
@@ -281,7 +286,8 @@ describe('Staff Login, Admin Dashboard, Phone Intake & Technician Controls', () 
     expect(patchReq.request.body).toEqual({ active: false });
     patchReq.flush({ id: 2, fullName: 'Rohan Verma', specialty: 'Laptops', active: false });
     httpMock.expectOne('/api/users/technicians').flush([
-      { id: 2, fullName: 'Rohan Verma', specialty: 'Laptops', active: false },
+      { id: 2, fullName: 'Rohan Verma', specialty: 'Laptops', active: false, rating: { average: 0, count: 0 } },
+      { id: 3, fullName: 'Priya Nair', specialty: 'Phones', active: true, rating: { average: 5, count: 1 } },
     ]);
   });
 

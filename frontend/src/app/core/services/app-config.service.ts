@@ -76,6 +76,7 @@ export class AppConfigService {
       relativePath === '/auth/logout' ||
       relativePath === '/auth/register' ||
       relativePath === '/auth/register/email-otp' ||
+      relativePath === '/auth/register/verify-email-otp' ||
       relativePath === '/public/slots' ||
       relativePath === '/public/reviews' ||
       relativePath === '/public/track' ||

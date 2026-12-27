@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
+import { map, tap } from 'rxjs';
 import {
   AbstractControl,
   NonNullableFormBuilder,
@@ -66,6 +67,8 @@ export class LoginPageComponent {
   protected readonly submitting = signal<boolean>(false);
   protected readonly registerSubmitting = signal<boolean>(false);
   protected readonly otpSending = signal<boolean>(false);
+  protected readonly otpVerifying = signal<boolean>(false);
+  protected readonly otpVerified = signal<boolean>(false);
   protected readonly otpToken = signal<string>('');
   protected readonly otpSentToEmail = signal<string>('');
   protected readonly loginError = signal<string | null>(null);
@@ -102,6 +105,16 @@ export class LoginPageComponent {
     { validators: passwordsMatchValidator() },
   );
 
+  protected readonly otpEntered = toSignal(
+    this.registerForm.controls.emailOtp.valueChanges.pipe(
+      tap(() => {
+        this.otpVerified.set(false);
+      }),
+      map((value) => (value ?? '').trim().length > 0),
+    ),
+    { initialValue: false },
+  );
+
   constructor() {
     this.registerForm.controls.email.valueChanges
       .pipe(takeUntilDestroyed(this.destroyRef))
@@ -110,7 +123,8 @@ export class LoginPageComponent {
         if (this.otpSentToEmail() && normalized !== this.otpSentToEmail()) {
           this.otpToken.set('');
           this.otpSentToEmail.set('');
-          this.registerForm.controls.emailOtp.setValue('', { emitEvent: false });
+          this.otpVerified.set(false);
+          this.registerForm.controls.emailOtp.setValue('');
           this.registerForm.controls.emailOtp.markAsPristine();
           this.registerForm.controls.emailOtp.markAsUntouched();
         }
@@ -123,6 +137,7 @@ export class LoginPageComponent {
     this.registerError.set(null);
     this.otpToken.set('');
     this.otpSentToEmail.set('');
+    this.otpVerified.set(false);
   }
 
   onSendRegistrationOtp(): void {
@@ -136,6 +151,7 @@ export class LoginPageComponent {
     const email = emailControl.value.trim().toLowerCase();
     const fullName = this.registerForm.controls.fullName.value.trim();
     this.otpSending.set(true);
+    this.otpVerified.set(false);
     this.authService
       .sendRegistrationEmailOtp({
         email,
@@ -146,7 +162,9 @@ export class LoginPageComponent {
           this.otpSending.set(false);
           this.otpToken.set(res.otpToken);
           this.otpSentToEmail.set(res.email);
-          this.registerForm.controls.emailOtp.setValue('', { emitEvent: false });
+          this.registerForm.controls.emailOtp.setValue('');
+          this.registerForm.controls.emailOtp.markAsPristine();
+          this.registerForm.controls.emailOtp.markAsUntouched();
           this.notifications.success(
             `Verification OTP sent to ${res.email}. Please check your email inbox.`,
           );
@@ -157,6 +175,54 @@ export class LoginPageComponent {
             this.notifications.extractErrorMessage(
               err,
               'Could not send email verification OTP. Please check your email or SMTP setup.',
+            ),
+          );
+        },
+      });
+  }
+
+  onVerifyRegistrationOtp(): void {
+    this.registerError.set(null);
+    const emailControl = this.registerForm.controls.email;
+    const otpControl = this.registerForm.controls.emailOtp;
+    const email = emailControl.value.trim().toLowerCase();
+
+    if (emailControl.invalid) {
+      emailControl.markAsTouched();
+      return;
+    }
+    if (!this.otpToken() || email !== this.otpSentToEmail()) {
+      this.registerError.set('Click Send OTP first and enter the 6-digit OTP sent to your email.');
+      return;
+    }
+    if (otpControl.invalid) {
+      otpControl.markAsTouched();
+      return;
+    }
+    if (this.otpVerifying() || this.otpVerified()) {
+      return;
+    }
+
+    this.otpVerifying.set(true);
+    this.authService
+      .verifyRegistrationEmailOtp({
+        email,
+        emailOtp: otpControl.value.trim(),
+        otpToken: this.otpToken(),
+      })
+      .subscribe({
+        next: (res) => {
+          this.otpVerifying.set(false);
+          this.otpVerified.set(Boolean(res.verified));
+          this.notifications.success(`Email OTP verified for ${res.email}.`);
+        },
+        error: (err) => {
+          this.otpVerifying.set(false);
+          this.otpVerified.set(false);
+          this.registerError.set(
+            this.notifications.extractErrorMessage(
+              err,
+              'Incorrect email verification OTP. Please check your inbox and try again.',
             ),
           );
         },
@@ -248,6 +314,7 @@ export class LoginPageComponent {
           this.registerSubmitting.set(false);
           this.otpToken.set('');
           this.otpSentToEmail.set('');
+          this.otpVerified.set(false);
           this.registerForm.reset({
             fullName: '',
             phone: '',

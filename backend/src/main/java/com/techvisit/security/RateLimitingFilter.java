@@ -103,7 +103,9 @@ public class RateLimitingFilter extends OncePerRequestFilter {
             return new RuleMatch("auth-refresh", Math.max(60, properties.getRateLimit().getAuthLoginPerMinute() * 4));
         }
         if (HttpMethod.POST.matches(method)
-                && ("/api/auth/register".equals(path) || "/api/auth/register/email-otp".equals(path))) {
+                && ("/api/auth/register".equals(path)
+                        || "/api/auth/register/email-otp".equals(path)
+                        || "/api/auth/register/verify-email-otp".equals(path))) {
             return new RuleMatch("auth-register", properties.getRateLimit().getAuthLoginPerMinute());
         }
         if (HttpMethod.POST.matches(method)

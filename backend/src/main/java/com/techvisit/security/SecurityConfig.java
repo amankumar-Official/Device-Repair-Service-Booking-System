@@ -91,6 +91,7 @@ public class SecurityConfig {
                     auth.requestMatchers(HttpMethod.POST, "/api/auth/logout").permitAll();
                     auth.requestMatchers(HttpMethod.GET, "/api/auth/me").authenticated();
                     auth.requestMatchers(HttpMethod.POST, "/api/auth/register/email-otp").permitAll();
+                    auth.requestMatchers(HttpMethod.POST, "/api/auth/register/verify-email-otp").permitAll();
                     auth.requestMatchers(HttpMethod.POST, "/api/auth/register").permitAll();
 
                     // Customer-only booking & self-service endpoints

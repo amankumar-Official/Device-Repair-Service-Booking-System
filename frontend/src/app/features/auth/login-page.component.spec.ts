@@ -93,6 +93,9 @@ describe('Booking sign-in', () => {
     expect(hostEl.querySelector('input[formControlName="verificationJobNumber"]')).toBeNull();
     expect(hostEl.querySelector('input[formControlName="verificationTrackingCode"]')).not.toBeNull();
 
+    // Verify OTP button is hidden until the user enters an OTP value
+    expect(hostEl.querySelector('[data-testid="verify-email-otp-btn"]')).toBeNull();
+
     // Submitting without requesting Email OTP must block and call zero register APIs
     component.onRegisterSubmit();
     http.expectNone('/api/auth/register');
@@ -106,7 +109,71 @@ describe('Booking sign-in', () => {
       expiresAt: '2026-12-20T10:10:00Z',
     });
 
+    // Entering OTP reveals Verify OTP button; clicking Verify OTP checks backend without consuming token
     component.registerForm.controls.emailOtp.setValue('482915');
+    fixture.detectChanges();
+    const verifyBtn = hostEl.querySelector<HTMLButtonElement>('[data-testid="verify-email-otp-btn"]')!;
+    expect(verifyBtn).not.toBeNull();
+    expect(verifyBtn.textContent?.trim()).toBe('Verify OTP');
+
+    verifyBtn.click();
+    const verifyReq = http.expectOne('/api/auth/register/verify-email-otp');
+    expect(verifyReq.request.body).toEqual({
+      email: 'riya@example.test',
+      emailOtp: '482915',
+      otpToken: 'signed-otp-token-1',
+    });
+    verifyReq.flush(
+      { message: 'Incorrect email verification OTP. Please check your inbox and try again.' },
+      { status: 400, statusText: 'Bad Request' },
+    );
+    fixture.detectChanges();
+    expect(hostEl.textContent).toContain('Incorrect email verification OTP.');
+    expect(hostEl.querySelector('[data-testid="otp-verified-banner"]')).toBeNull();
+
+    // Test successful verification banner and Verified state
+    verifyBtn.click();
+    http.expectOne('/api/auth/register/verify-email-otp').flush({
+      email: 'riya@example.test',
+      verified: true,
+    });
+    fixture.detectChanges();
+    expect(hostEl.querySelector('[data-testid="verify-email-otp-btn"]')?.textContent?.trim()).toBe(
+      'Verified',
+    );
+    expect(hostEl.querySelector('[data-testid="otp-verified-banner"]')?.textContent).toContain(
+      'riya@example.test',
+    );
+
+    // Editing OTP resets Verified state back to Verify OTP; clearing OTP hides Verify OTP button
+    component.registerForm.controls.emailOtp.setValue('111111');
+    fixture.detectChanges();
+    expect(hostEl.querySelector('[data-testid="verify-email-otp-btn"]')?.textContent?.trim()).toBe(
+      'Verify OTP',
+    );
+    expect(hostEl.querySelector('[data-testid="otp-verified-banner"]')).toBeNull();
+
+    // Resend OTP clears the field and hides Verify OTP until new code is entered
+    component.onSendRegistrationOtp();
+    http.expectOne('/api/auth/register/email-otp').flush({
+      email: 'riya@example.test',
+      otpToken: 'signed-otp-token-2',
+      expiresAt: '2026-12-20T10:15:00Z',
+    });
+    fixture.detectChanges();
+    expect(component.registerForm.controls.emailOtp.value).toBe('');
+    expect(hostEl.querySelector('[data-testid="verify-email-otp-btn"]')).toBeNull();
+
+    // Verify new OTP and create account
+    component.registerForm.controls.emailOtp.setValue('482915');
+    fixture.detectChanges();
+    hostEl.querySelector<HTMLButtonElement>('[data-testid="verify-email-otp-btn"]')!.click();
+    http.expectOne('/api/auth/register/verify-email-otp').flush({
+      email: 'riya@example.test',
+      verified: true,
+    });
+    fixture.detectChanges();
+
     component.onRegisterSubmit();
     const registerReq = http.expectOne('/api/auth/register');
     expect(registerReq.request.body).toEqual({
@@ -115,7 +182,7 @@ describe('Booking sign-in', () => {
       email: 'riya@example.test',
       password: 'password123',
       emailOtp: '482915',
-      otpToken: 'signed-otp-token-1',
+      otpToken: 'signed-otp-token-2',
       verificationTrackingCode: null,
     });
     registerReq.flush({

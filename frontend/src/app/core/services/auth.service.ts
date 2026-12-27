@@ -28,6 +28,8 @@ import {
   Role,
   SendEmailOtpRequest,
   SendEmailOtpResponse,
+  VerifyEmailOtpRequest,
+  VerifyEmailOtpResponse,
 } from '../models';
 import { AppConfigService } from './app-config.service';
 import { AUTH_RETRIED, SKIP_AUTH_REFRESH, backgroundHttpContext } from './http-context';
@@ -247,6 +249,13 @@ export class AuthService {
   sendRegistrationEmailOtp(request: SendEmailOtpRequest): Observable<SendEmailOtpResponse> {
     return this.http.post<SendEmailOtpResponse>(
       this.config.apiUrl('/auth/register/email-otp'),
+      request,
+    );
+  }
+
+  verifyRegistrationEmailOtp(request: VerifyEmailOtpRequest): Observable<VerifyEmailOtpResponse> {
+    return this.http.post<VerifyEmailOtpResponse>(
+      this.config.apiUrl('/auth/register/verify-email-otp'),
       request,
     );
   }

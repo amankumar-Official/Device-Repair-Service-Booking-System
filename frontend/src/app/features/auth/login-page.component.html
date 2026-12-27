@@ -195,23 +195,52 @@
             </p>
           }
 
-          <mat-form-field appearance="outline">
-            <mat-label>Email Verification OTP (6 digits)</mat-label>
-            <input
-              matInput
-              formControlName="emailOtp"
-              data-testid="register-email-otp-input"
-              maxlength="6"
-              inputmode="numeric"
-              autocomplete="one-time-code"
-              placeholder="Enter 6-digit OTP from email"
-            />
-            @if (registerForm.controls.emailOtp.hasError('required')) {
-              <mat-error>Enter the 6-digit OTP sent to your email.</mat-error>
-            } @else if (registerForm.controls.emailOtp.hasError('pattern')) {
-              <mat-error>Email OTP must be exactly 6 numeric digits.</mat-error>
+          <div class="tv-email-otp-row">
+            <mat-form-field appearance="outline">
+              <mat-label>Email Verification OTP (6 digits)</mat-label>
+              <input
+                matInput
+                formControlName="emailOtp"
+                data-testid="register-email-otp-input"
+                maxlength="6"
+                inputmode="numeric"
+                autocomplete="one-time-code"
+                placeholder="Enter 6-digit OTP from email"
+              />
+              @if (registerForm.controls.emailOtp.hasError('required')) {
+                <mat-error>Enter the 6-digit OTP sent to your email.</mat-error>
+              } @else if (registerForm.controls.emailOtp.hasError('pattern')) {
+                <mat-error>Email OTP must be exactly 6 numeric digits.</mat-error>
+              }
+            </mat-form-field>
+
+            @if (otpEntered() || otpVerifying() || otpVerified()) {
+              <button
+                mat-stroked-button
+                color="primary"
+                type="button"
+                class="tv-send-otp-btn"
+                [class.tv-verified-otp-btn]="otpVerified()"
+                data-testid="verify-email-otp-btn"
+                [disabled]="otpVerifying() || otpVerified()"
+                (click)="onVerifyRegistrationOtp()"
+              >
+                {{
+                  otpVerifying()
+                    ? 'Verifying...'
+                    : otpVerified()
+                      ? 'Verified'
+                      : 'Verify OTP'
+                }}
+              </button>
             }
-          </mat-form-field>
+          </div>
+
+          @if (otpVerified()) {
+            <p class="tv-otp-sent-note" data-testid="otp-verified-banner" role="status">
+              Email OTP verified for <strong>{{ otpSentToEmail() }}</strong>.
+            </p>
+          }
 
           <mat-form-field appearance="outline">
             <mat-label>Password</mat-label>

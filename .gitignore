@@ -12,15 +12,27 @@ backend/target/
 
 # Node & Angular
 frontend/node_modules/
-
 frontend/.angular/
 frontend/coverage/
 *.tsbuildinfo
 
-# Environment & Local Secrets
+# Local & Test Environment / Override Files (never push to Git)
 .env
-
+.env.*
+backend/.env*
+frontend/.env*
+backend/src/main/resources/application-local*.properties
+backend/src/test/resources/application-test*.properties
+application-local*.properties
+application-test*.properties
 application-secret*.properties
+frontend/proxy.local.json
+frontend/src/environments/environment.local.ts
+local/
+*.local.sh
+.techvisit/
+repair-photos/
+backend/repair-photos/
 *.pem
 *.key
 

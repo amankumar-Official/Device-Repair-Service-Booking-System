@@ -96,6 +96,11 @@ describe('HTTP Interceptors (Auth, Loading, Error)', () => {
     expect(otpReq.request.headers.has('Authorization')).toBe(false);
     otpReq.flush({});
 
+    http.post('/api/auth/register/verify-email-otp', {}).subscribe();
+    const verifyOtpReq = httpMock.expectOne('/api/auth/register/verify-email-otp');
+    expect(verifyOtpReq.request.headers.has('Authorization')).toBe(false);
+    verifyOtpReq.flush({});
+
     http.post('/api/auth/register', {}).subscribe();
     const registerReq = httpMock.expectOne('/api/auth/register');
     expect(registerReq.request.headers.has('Authorization')).toBe(false);

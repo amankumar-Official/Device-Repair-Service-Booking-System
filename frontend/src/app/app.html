@@ -34,14 +34,9 @@
         <div class="tv-staff-controls">
           <span
             class="tv-staff-badge"
-            [attr.aria-label]="'Signed in as ' + staff.fullName + ' (' + staff.role + ')'"
+            [attr.aria-label]="'Signed in as ' + staff.fullName"
           >
-            <span class="tv-staff-role">{{
-              isHandset() && staff.role === 'TECHNICIAN' ? 'TECH' : staff.role
-            }}</span>
-            @if (!isHandset()) {
-              <span class="tv-staff-name">{{ staff.fullName }}</span>
-            }
+            <span class="tv-staff-name">{{ staff.fullName }}</span>
           </span>
           <button
             mat-stroked-button

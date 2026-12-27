@@ -71,12 +71,6 @@
         >
         <strong class="tv-kpi-val">{{ kpi.lowStockPartsCount }}</strong>
       </mat-card>
-      <mat-card appearance="outlined" class="tv-kpi-card">
-        <span class="tv-kpi-label"
-          ><mat-icon aria-hidden="true">receipt_long</mat-icon>Closed Invoice Value</span
-        >
-        <strong class="tv-kpi-val">{{ kpi.totalRevenue | inr }}</strong>
-      </mat-card>
     </div>
   }
 
@@ -105,7 +99,9 @@
               <strong>{{ tech.fullName }}</strong>
             </a>
             <div class="tv-subcell">{{ tech.specialty || 'General Electronics' }}</div>
-            <app-rating [score]="tech.rating" />
+            @if (tech.rating && tech.rating.count > 0) {
+              <app-rating [score]="tech.rating" />
+            }
           </div>
           <div class="tv-tech-controls">
             <span class="tv-tech-pill" [class.tv-tech-pill--inactive]="!tech.active">

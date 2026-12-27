@@ -124,8 +124,9 @@ describe('App Shell', () => {
     await fixture.whenStable();
 
     const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('.tv-staff-role')?.textContent?.trim()).toBe('TECHNICIAN');
+    expect(compiled.querySelector('.tv-staff-role')).toBeNull();
     expect(compiled.querySelector('.tv-staff-name')?.textContent?.trim()).toBe('Rohan Verma');
+    expect(compiled.querySelector('.tv-staff-badge')?.textContent?.trim()).toBe('Rohan Verma');
     expect(compiled.querySelector('.tv-header-actions')).toBeNull();
     expect(compiled.querySelector('.tv-global-progress')).not.toBeNull();
 
@@ -298,7 +299,8 @@ describe('App Shell', () => {
     fixture.detectChanges();
 
     expect(router.url).toBe('/job-cards/42');
-    expect(compiled.querySelector('.tv-staff-role')?.textContent?.trim()).toBe('TECHNICIAN');
+    expect(compiled.querySelector('.tv-staff-role')).toBeNull();
+    expect(compiled.querySelector('.tv-staff-name')?.textContent?.trim()).toBe('Rohan Verma');
 
     // 2. Customer and Admin sessions preserve /my-requests and /dashboard across refreshes
     authService.clearSession();

@@ -157,12 +157,6 @@
   font-size: 0.82rem;
 }
 
-.tv-staff-role {
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  color: var(--accent);
-}
-
 .tv-staff-name {
   font-weight: 500;
   color: #0f172a;
@@ -246,6 +240,12 @@
     font-size: 1.26rem;
     gap: 7px;
   }
+  .tv-staff-name {
+    max-width: 140px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
   .tv-toolbar.mat-toolbar .tv-nav-cta-compact.mat-mdc-unelevated-button {
     height: 34px;
     padding: 0 12px;
@@ -264,7 +264,7 @@
   .tv-brand {
     font-size: 1.15rem;
   }
-  .tv-staff-badge {
-    display: none;
+  .tv-staff-name {
+    max-width: 110px;
   }
 }
