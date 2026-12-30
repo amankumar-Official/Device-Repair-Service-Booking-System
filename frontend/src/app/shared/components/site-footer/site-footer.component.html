@@ -1,0 +1,61 @@
+<footer class="tv-footer">
+  <div
+    class="tv-footer-wrap tv-footer-grid"
+    [class.tv-footer-grid--staff]="authService.isTechnician() || authService.isAdmin()"
+  >
+    <div class="tv-footer-brand">
+      <a class="tv-footer-logo" routerLink="/">
+        <img src="/images/mark.svg" alt="" width="26" height="28" />
+        <span>TechVisit</span>
+      </a>
+      <p class="tv-footer-tagline">
+        Doorstep repair for phones, laptops, tablets &amp; electronics.
+      </p>
+    </div>
+
+    @if (!authService.isTechnician() && !authService.isAdmin()) {
+      <div class="tv-footer-col">
+        <h3>Services</h3>
+        <ul>
+          @for (item of repairLinks; track item.type) {
+            <li>
+              <a [routerLink]="serviceRoute()" [queryParams]="{ device: item.type }">
+                {{ item.label }}
+              </a>
+            </li>
+          }
+        </ul>
+      </div>
+    }
+
+    <div class="tv-footer-col">
+      <h3>Quick Links</h3>
+      <ul>
+        <li><a routerLink="/">Home</a></li>
+        <li><a routerLink="/track">Track Repair</a></li>
+        @if (authService.isCustomer()) {
+          <li><a routerLink="/my-requests">My Requests</a></li>
+        } @else if (authService.isTechnician()) {
+          <li><a routerLink="/workbench">Workbench</a></li>
+        } @else if (authService.isAdmin()) {
+          <li><a routerLink="/dashboard">Dashboard</a></li>
+          <li><a routerLink="/inventory">Inventory</a></li>
+        }
+      </ul>
+    </div>
+
+    <div class="tv-footer-col">
+      <h3>Company</h3>
+      <ul>
+        <li><a routerLink="/about">About Us</a></li>
+        <li><a routerLink="/help">Help &amp; Feedback</a></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="tv-footer-bottom">
+    <div class="tv-footer-wrap">
+      <p class="tv-footer-copy">&copy; {{ currentYear }} TechVisit. All rights reserved.</p>
+    </div>
+  </div>
+</footer>

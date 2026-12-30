@@ -681,13 +681,13 @@ class SchedulingDepartureAndSessionIntegrationTest extends AbstractMySqlIntegrat
                                 "fullName", fullName,
                                 "phone", phone,
                                 "email", email,
-                                "password", "custPass123",
+                                "password", "Cust@1234",
                                 "emailOtp", emailOtp,
                                 "otpToken", otpToken))))
                 .andExpect(status().isCreated());
         MvcResult loginRes = mockMvc.perform(post("/api/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(Map.of("email", email, "password", "custPass123"))))
+                        .content(objectMapper.writeValueAsString(Map.of("email", email, "password", "Cust@1234"))))
                 .andExpect(status().isOk())
                 .andReturn();
         return objectMapper.readTree(loginRes.getResponse().getContentAsString()).get("token").asString();

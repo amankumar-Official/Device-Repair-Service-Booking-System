@@ -11,6 +11,8 @@ import {
   BookingCreatedResponse,
   CancelBookingRequest,
   CreatePublicBookingRequest,
+  FeedbackRequest,
+  FeedbackResponse,
   PublicTrackResponse,
   SlotOptionDto,
 } from '../models';
@@ -105,6 +107,10 @@ export class PublicBookingApiService {
       payload,
       { headers },
     );
+  }
+
+  submitFeedback(payload: FeedbackRequest): Observable<FeedbackResponse> {
+    return this.http.post<FeedbackResponse>(this.config.apiUrl('/public/feedback'), payload);
   }
 
   setPendingTrackingHandoff(jobNumber: string, trackingCode: string): void {

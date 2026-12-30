@@ -45,6 +45,26 @@ export interface CancelBookingRequest {
   reason: string;
 }
 
+export type FeedbackCategory =
+  | 'Question'
+  | 'Suggestion'
+  | 'Repair issue'
+  | 'Account / OTP help'
+  | 'Feedback';
+
+export interface FeedbackRequest {
+  name: string;
+  email: string;
+  category: FeedbackCategory;
+  subject: string;
+  message: string;
+}
+
+export interface FeedbackResponse {
+  sent: boolean;
+  message: string;
+}
+
 export interface CustomerRescheduleRequest {
   visitStart: string;
   version?: number | null;

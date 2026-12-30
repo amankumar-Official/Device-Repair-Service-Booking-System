@@ -35,6 +35,7 @@ export class AppConfigService {
 
   readonly appName = this.env.appName;
   readonly shopTimeZone = this.env.shopTimeZone;
+  readonly supportEmail = this.env.supportEmail;
   readonly apiBaseUrl = this.normalizeBaseUrl(this.env.apiBaseUrl);
 
   apiUrl(path: string): string {
@@ -79,6 +80,7 @@ export class AppConfigService {
       relativePath === '/auth/register/verify-email-otp' ||
       relativePath === '/public/slots' ||
       relativePath === '/public/reviews' ||
+      relativePath === '/public/feedback' ||
       relativePath === '/public/track' ||
       relativePath.startsWith('/public/track/')
     ) {

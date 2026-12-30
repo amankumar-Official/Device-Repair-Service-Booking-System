@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { map, tap } from 'rxjs';
 import {
@@ -17,7 +17,11 @@ import { MatInputModule } from '@angular/material/input';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthService, NotificationService } from '../../core/services';
 import { ISSUE_TITLES, readSelection } from '../../core/models/repair-selection';
-import { tenDigitIndianPhoneValidator } from '../../shared/utils/formatters';
+import {
+  STANDARD_PASSWORD_HINT,
+  strongPasswordValidator,
+  tenDigitIndianPhoneValidator,
+} from '../../shared/utils/formatters';
 
 function passwordsMatchValidator(): ValidatorFn {
   return (group: AbstractControl): ValidationErrors | null => {
@@ -54,10 +58,16 @@ export class LoginPageComponent {
   private readonly route = inject(ActivatedRoute, { optional: true });
   private readonly destroyRef = inject(DestroyRef);
 
-  protected readonly selection = readSelection(this.route?.snapshot?.queryParamMap);
-  protected readonly problemLabels = this.selection?.issues
-    .map((value) => ISSUE_TITLES[value])
-    .join(' · ');
+  private readonly queryParamMap = this.route?.queryParamMap
+    ? toSignal(this.route.queryParamMap, {
+        initialValue: this.route.snapshot.queryParamMap,
+      })
+    : signal(this.route?.snapshot?.queryParamMap);
+
+  protected readonly selection = computed(() => readSelection(this.queryParamMap()));
+  protected readonly problemLabels = computed(() =>
+    this.selection()?.issues.map((value) => ISSUE_TITLES[value]).join(' · '),
+  );
 
   protected readonly isRegisterMode = signal<boolean>(
     this.route?.snapshot?.data?.['initialMode'] === 'register',
@@ -66,6 +76,7 @@ export class LoginPageComponent {
   protected readonly hideRegPassword = signal<boolean>(true);
   protected readonly submitting = signal<boolean>(false);
   protected readonly registerSubmitting = signal<boolean>(false);
+  protected readonly passwordHint = STANDARD_PASSWORD_HINT;
   protected readonly otpSending = signal<boolean>(false);
   protected readonly otpVerifying = signal<boolean>(false);
   protected readonly otpVerified = signal<boolean>(false);
@@ -96,8 +107,9 @@ export class LoginPageComponent {
       emailOtp: this.fb.control('', [Validators.required, Validators.pattern(/^\d{6}$/)]),
       password: this.fb.control('', [
         Validators.required,
-        Validators.minLength(6),
+        Validators.minLength(8),
         Validators.maxLength(100),
+        strongPasswordValidator(),
       ]),
       confirmPassword: this.fb.control('', [Validators.required]),
       verificationTrackingCode: this.fb.control('', [Validators.maxLength(100)]),
@@ -116,6 +128,22 @@ export class LoginPageComponent {
   );
 
   constructor() {
+    this.route?.data
+      ?.pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((data) => {
+        const registerMode = data['initialMode'] === 'register';
+        if (registerMode !== this.isRegisterMode()) {
+          this.setRegisterMode(registerMode, false);
+        }
+      });
+
+    const prefillEmail =
+      this.router.currentNavigation?.()?.extras?.state?.['prefillEmail'] ??
+      (typeof history !== 'undefined' ? (history.state as { prefillEmail?: unknown } | null)?.prefillEmail : undefined);
+    if (typeof prefillEmail === 'string' && prefillEmail.trim()) {
+      this.loginForm.patchValue({ email: prefillEmail.trim() });
+    }
+
     this.registerForm.controls.email.valueChanges
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((value) => {
@@ -131,13 +159,22 @@ export class LoginPageComponent {
       });
   }
 
-  setRegisterMode(registerMode: boolean): void {
+  setRegisterMode(registerMode: boolean, syncRoute = true): void {
     this.isRegisterMode.set(registerMode);
     this.loginError.set(null);
     this.registerError.set(null);
     this.otpToken.set('');
     this.otpSentToEmail.set('');
     this.otpVerified.set(false);
+    if (!syncRoute) {
+      return;
+    }
+    const targetPath = registerMode ? '/register' : '/login';
+    const currentPath = (this.router.url ?? '').split('?')[0].split('#')[0];
+    const routeKey = registerMode ? 'register' : 'login';
+    if (currentPath !== targetPath && this.router.config.some((route) => route.path === routeKey)) {
+      void this.router.navigate([targetPath], { queryParamsHandling: 'preserve' });
+    }
   }
 
   onSendRegistrationOtp(): void {
@@ -258,8 +295,9 @@ export class LoginPageComponent {
         next: (res) => {
           this.submitting.set(false);
           this.notifications.success(`Signed in as ${res.fullName}.`, 2200);
-          if (res.role === 'CUSTOMER' && this.selection) {
-            void this.router.navigate(['/book'], { queryParams: this.selection.query });
+          const chosen = this.selection();
+          if (res.role === 'CUSTOMER' && chosen) {
+            void this.router.navigate(['/book'], { queryParams: chosen.query });
             return;
           }
           const returnUrl = this.route?.snapshot?.queryParamMap?.get('returnUrl');
@@ -324,16 +362,17 @@ export class LoginPageComponent {
             confirmPassword: '',
             verificationTrackingCode: '',
           });
-          this.setRegisterMode(false);
+          const chosen = this.selection();
+          this.setRegisterMode(false, false);
           this.loginForm.patchValue({ email: res.email, password: '' });
           this.notifications.success(
             `Account created for ${res.fullName}. Please sign in to continue.`,
           );
           if (this.router.url.startsWith('/register')) {
-            void this.router.navigate(
-              ['/login'],
-              this.selection ? { queryParams: this.selection.query } : undefined,
-            );
+            void this.router.navigate(['/login'], {
+              ...(chosen ? { queryParams: chosen.query } : {}),
+              state: { prefillEmail: res.email },
+            });
           }
         },
         error: (err) => {

@@ -4,12 +4,19 @@ import { MatIconModule } from '@angular/material/icon';
 import { RouterLink } from '@angular/router';
 import { REPAIR_DEVICES } from '../../core/models/repair-selection';
 import { AuthService } from '../../core/services';
+import { SiteFooterComponent } from '../../shared/components/site-footer/site-footer.component';
 import { RepairPickerComponent } from './repair-picker.component';
 
 @Component({
   selector: 'app-home-page',
   standalone: true,
-  imports: [ReviewFeedComponent, RouterLink, MatIconModule, RepairPickerComponent],
+  imports: [
+    ReviewFeedComponent,
+    RouterLink,
+    MatIconModule,
+    RepairPickerComponent,
+    SiteFooterComponent,
+  ],
   templateUrl: './home-page.component.html',
   styleUrls: ['./home-page.component.scss', './service-guide.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,

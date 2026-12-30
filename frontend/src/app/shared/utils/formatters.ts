@@ -162,6 +162,20 @@ export function tenDigitIndianPhoneValidator(): ValidatorFn {
   };
 }
 
+export const STANDARD_PASSWORD_HINT =
+  'Use 8+ chars with uppercase, lowercase, a number, and a special character (no spaces).';
+
+export function strongPasswordValidator(): ValidatorFn {
+  const pattern = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9\s])\S{8,100}$/;
+  return (control: AbstractControl): ValidationErrors | null => {
+    const raw = control.value;
+    if (typeof raw !== 'string' || !raw) {
+      return null;
+    }
+    return pattern.test(raw) ? null : { weakPassword: true };
+  };
+}
+
 const RATING_LABELS: Readonly<Record<number, string>> = {
   1: 'Needs Work',
   2: 'Fair',

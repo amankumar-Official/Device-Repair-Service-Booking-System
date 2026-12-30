@@ -1,6 +1,7 @@
 package com.techvisit.service;
 
 import com.techvisit.config.TechVisitProperties;
+import com.techvisit.dto.publicapi.FeedbackRequest;
 import com.techvisit.exception.EmailDeliveryException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -66,5 +67,51 @@ public class SmtpRegistrationMailSender {
             throw new EmailDeliveryException(
                     "Could not send verification email right now. Check SMTP credentials in backend/.env and try again.");
         }
+    }
+
+    public void sendSupportFeedback(FeedbackRequest request) {
+        if (mailHost == null || mailHost.isBlank()
+                || mailUsername == null || mailUsername.isBlank()
+                || mailPassword == null || mailPassword.isBlank()) {
+            throw new EmailDeliveryException(
+                    "Support messaging is not configured yet. Please email us directly or configure SMTP credentials.");
+        }
+
+        String fromAddress = (properties.getMail().getFrom() != null && !properties.getMail().getFrom().isBlank())
+                ? properties.getMail().getFrom().trim()
+                : mailUsername.trim();
+        String safeName = stripHeaderBreaks(request.name());
+        String safeEmail = stripHeaderBreaks(request.email());
+        String safeCategory = stripHeaderBreaks(request.category());
+        String safeSubject = stripHeaderBreaks(request.subject());
+
+        SimpleMailMessage message = new SimpleMailMessage();
+        message.setFrom(fromAddress);
+        message.setTo(fromAddress);
+        message.setReplyTo(safeEmail);
+        message.setSubject("[TechVisit " + safeCategory + "] " + safeSubject);
+        message.setText("""
+                New message from TechVisit Help & Feedback form:
+
+                Name: %s
+                Email: %s
+                Type: %s
+                Subject: %s
+
+                Message:
+                %s
+                """.formatted(safeName, safeEmail, safeCategory, safeSubject, request.message().trim()));
+
+        try {
+            mailSender.send(message);
+        } catch (MailException ex) {
+            log.warn("Failed to deliver support feedback email via SMTP host {}: {}", mailHost, ex.getClass().getSimpleName());
+            throw new EmailDeliveryException(
+                    "Could not send your message right now. Please try again later.");
+        }
+    }
+
+    private String stripHeaderBreaks(String value) {
+        return value == null ? "" : value.replace('\r', ' ').replace('\n', ' ').trim();
     }
 }

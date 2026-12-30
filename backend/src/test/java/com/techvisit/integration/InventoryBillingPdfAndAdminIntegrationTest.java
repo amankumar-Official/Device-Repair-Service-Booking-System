@@ -485,7 +485,7 @@ class InventoryBillingPdfAndAdminIntegrationTest extends AbstractMySqlIntegratio
                         .content(objectMapper.writeValueAsString(Map.of(
                                 "fullName", "Suresh Patel",
                                 "email", "tech3@techvisit.test",
-                                "password", "tech1234",
+                                "password", "Tech@1234",
                                 "specialty", "Tablets"))))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.active").value(true));

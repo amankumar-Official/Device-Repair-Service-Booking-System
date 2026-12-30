@@ -8,12 +8,12 @@
     </div>
 
     <mat-card-content>
-      @if (selection; as chosen) {
+      @if (selection(); as chosen) {
         <div class="chosen">
           <img [src]="chosen.device.image" alt="" width="84" height="62" />
           <div>
             <strong>{{ chosen.device.label }} repair</strong>
-            <p>{{ problemLabels || 'Add the details when you book' }}</p>
+            <p>{{ problemLabels() || 'Add the details when you book' }}</p>
           </div>
           <a routerLink="/" fragment="devices">Change</a>
         </div>
@@ -242,7 +242,7 @@
             </p>
           }
 
-          <mat-form-field appearance="outline">
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
             <mat-label>Password</mat-label>
             <input
               matInput
@@ -261,10 +261,14 @@
                 hideRegPassword() ? 'visibility' : 'visibility_off'
               }}</mat-icon>
             </button>
+            <mat-hint>{{ passwordHint }}</mat-hint>
             @if (registerForm.controls.password.hasError('required')) {
               <mat-error>Password is required.</mat-error>
-            } @else if (registerForm.controls.password.hasError('minlength')) {
-              <mat-error>Use at least 6 characters.</mat-error>
+            } @else if (
+              registerForm.controls.password.hasError('minlength') ||
+              registerForm.controls.password.hasError('weakPassword')
+            ) {
+              <mat-error>{{ passwordHint }}</mat-error>
             }
           </mat-form-field>
 

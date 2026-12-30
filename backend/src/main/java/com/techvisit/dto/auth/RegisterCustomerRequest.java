@@ -2,6 +2,7 @@ package com.techvisit.dto.auth;
 
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
 public record RegisterCustomerRequest(
@@ -19,7 +20,8 @@ public record RegisterCustomerRequest(
         String email,
 
         @NotBlank(message = "Password is required.")
-        @Size(min = 6, max = 100, message = "Password must be between 6 and 100 characters.")
+        @Size(min = 8, max = 100, message = "Password must be between 8 and 100 characters.")
+        @Pattern(regexp = PASSWORD_REGEX, message = PASSWORD_MESSAGE)
         String password,
 
         @Size(max = 12, message = "Email OTP must be 6 digits.")
@@ -34,6 +36,11 @@ public record RegisterCustomerRequest(
         @Size(max = 100, message = "Verification tracking code must be 100 characters or fewer.")
         String verificationTrackingCode
 ) {
+    public static final String PASSWORD_REGEX =
+            "^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[^A-Za-z0-9\\s])\\S{8,100}$";
+    public static final String PASSWORD_MESSAGE =
+            "Password must be 8–100 characters with uppercase, lowercase, a number, and a special character (no spaces).";
+
     public RegisterCustomerRequest(String fullName, String phone, String email, String password) {
         this(fullName, phone, email, password, null, null, null, null);
     }

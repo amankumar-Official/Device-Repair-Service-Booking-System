@@ -33,7 +33,6 @@ import com.techvisit.support.MutableTestClock;
 import com.techvisit.support.RecordingTestJavaMailSender;
 import com.techvisit.util.TrackingCodeUtils;
 import java.math.BigDecimal;
-import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalTime;
@@ -982,13 +981,13 @@ class BookingConcurrencyAndWorkflowIntegrationTest extends AbstractMySqlIntegrat
                                 "fullName", fullName,
                                 "phone", phone,
                                 "email", email,
-                                "password", "custPass123",
+                                "password", "Cust@1234",
                                 "emailOtp", emailOtp,
                                 "otpToken", otpToken
                         ))))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.token").doesNotExist());
-        String token = login(email, "custPass123");
+        String token = login(email, "Cust@1234");
         customerTokensByPhone.put(phone, token);
         return token;
     }
@@ -1075,7 +1074,7 @@ class BookingConcurrencyAndWorkflowIntegrationTest extends AbstractMySqlIntegrat
         tech2Token = login("tech2@techvisit.test", "tech1234");
         for (String phone : new java.util.ArrayList<>(customerTokensByPhone.keySet())) {
             String email = "customer-" + phone.replaceAll("[^0-9]", "") + "@techvisit.test";
-            customerTokensByPhone.put(phone, login(email, "custPass123"));
+            customerTokensByPhone.put(phone, login(email, "Cust@1234"));
         }
     }
 

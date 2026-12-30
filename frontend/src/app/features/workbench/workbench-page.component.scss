@@ -169,6 +169,15 @@
   line-height: 1.5;
 }
 @media (max-width: 600px) {
+  .tv-workbench-page ::ng-deep .mat-mdc-tab {
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 0 10px;
+    font-size: 0.86rem;
+  }
+  .tv-workbench-page ::ng-deep .mdc-tab__text-label {
+    white-space: nowrap;
+  }
   .tv-job-card mat-card-actions > *,
   .tv-filter-bar mat-form-field {
     width: 100%;

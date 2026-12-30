@@ -102,8 +102,8 @@ describe('Staff Login, Admin Dashboard, Phone Intake & Technician Controls', () 
       fullName: 'Vikram Patel',
       phone: '9123456789',
       email: 'vikram@example.test',
-      password: 'password123',
-      confirmPassword: 'password123',
+      password: 'Password@123',
+      confirmPassword: 'Password@123',
       verificationTrackingCode: '',
     });
     component.onSendRegistrationOtp();

@@ -38,7 +38,6 @@ import com.techvisit.support.AbstractMySqlIntegrationTest;
 import com.techvisit.support.MutableTestClock;
 import com.techvisit.support.RecordingTestJavaMailSender;
 import com.techvisit.util.TrackingCodeUtils;
-import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalTime;
@@ -216,7 +215,7 @@ class SecurityAndPublicApiIntegrationTest extends AbstractMySqlIntegrationTest {
                                 "fullName", "No OTP User",
                                 "phone", "9876000010",
                                 "email", "nootp@example.test",
-                                "password", "custPass123"
+                                "password", "Cust@1234"
                         ))))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.fieldErrors.otpToken").isNotEmpty());
@@ -229,7 +228,7 @@ class SecurityAndPublicApiIntegrationTest extends AbstractMySqlIntegrationTest {
                                 "fullName", "Kavya Rao",
                                 "phone", "9876000011",
                                 "email", "kavya@example.test",
-                                "password", "custPass123",
+                                "password", "Cust@1234",
                                 "emailOtp", wrongOtp,
                                 "otpToken", kavyaOtp.get("otpToken")
                         ))))
@@ -243,7 +242,7 @@ class SecurityAndPublicApiIntegrationTest extends AbstractMySqlIntegrationTest {
 
         // Self-service customer registration -> 201 + token, and duplicate email/phone -> 409
         String registeredCustomerToken = registerCustomerAndGetToken(
-                "Kavya Rao", "9876000011", "kavya@example.test", "custPass123"
+                "Kavya Rao", "9876000011", "kavya@example.test", "Cust@1234"
         );
         mockMvc.perform(post("/api/auth/register/email-otp")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -258,7 +257,7 @@ class SecurityAndPublicApiIntegrationTest extends AbstractMySqlIntegrationTest {
                                 "fullName", "Kavya Copy",
                                 "phone", "9876000022",
                                 "email", "KAVYA@example.test",
-                                "password", "custPass123"
+                                "password", "Cust@1234"
                         ))))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.status").value(409));
@@ -269,7 +268,7 @@ class SecurityAndPublicApiIntegrationTest extends AbstractMySqlIntegrationTest {
                                 "fullName", "Other User",
                                 "phone", "+91 9876000011",
                                 "email", "other.kavya@example.test",
-                                "password", "custPass123"
+                                "password", "Cust@1234"
                         ))))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.status").value(409));
@@ -363,7 +362,7 @@ class SecurityAndPublicApiIntegrationTest extends AbstractMySqlIntegrationTest {
         Instant slot16 = Instant.parse(slotsJson.get(3).get("visitStart").asString());
 
         String ananyaToken = registerCustomerAndGetToken(
-                "Ananya Sharma", "09876543210", "ananya@example.test", "ananyaPass123"
+                "Ananya Sharma", "09876543210", "ananya@example.test", "Ananya@123"
         );
 
         // Verify profile pre-fill & rejecting mismatched phone spoofing on authenticated customer booking
@@ -458,7 +457,7 @@ class SecurityAndPublicApiIntegrationTest extends AbstractMySqlIntegrationTest {
 
         // Second customer registers and submits 4 concurrent requests; also verify cross-customer isolation
         String concurrentCustomerToken = registerCustomerAndGetToken(
-                "Vikram Patel", "9123456789", "vikram@example.test", "vikramPass123"
+                "Vikram Patel", "9123456789", "vikram@example.test", "Vikram@123"
         );
         ExecutorService pool = Executors.newFixedThreadPool(4);
         CountDownLatch ready = new CountDownLatch(4);
@@ -645,7 +644,7 @@ class SecurityAndPublicApiIntegrationTest extends AbstractMySqlIntegrationTest {
 
         clock.setInstant(job2.getVisitStart().minus(30, ChronoUnit.MINUTES));
         tech2Token = loginAndGetToken("tech2@techvisit.test", "tech1234");
-        ananyaToken = loginAndGetToken("ananya@example.test", "ananyaPass123");
+        ananyaToken = loginAndGetToken("ananya@example.test", "Ananya@123");
 
         mockMvc.perform(patch("/api/job-cards/" + job2.getId() + "/status")
                         .header(HttpHeaders.AUTHORIZATION, "Bearer " + tech2Token)
@@ -677,7 +676,7 @@ class SecurityAndPublicApiIntegrationTest extends AbstractMySqlIntegrationTest {
 
         // Walk-in admin phone intake creates Customer without account; unconfirmed registration cannot claim or view/cancel it
         clock.reset();
-        String freshOtherCustomerToken = loginAndGetToken("vikram@example.test", "vikramPass123");
+        String freshOtherCustomerToken = loginAndGetToken("vikram@example.test", "Vikram@123");
         String adminTokenForWalkIn = loginAndGetToken("admin@techvisit.test", "admin1234");
         MvcResult walkInCreated = mockMvc.perform(post("/api/job-cards")
                         .header(HttpHeaders.AUTHORIZATION, "Bearer " + adminTokenForWalkIn)
@@ -707,7 +706,7 @@ class SecurityAndPublicApiIntegrationTest extends AbstractMySqlIntegrationTest {
                                 "fullName", "Stranger Claiming Phone",
                                 "phone", "9800011223",
                                 "email", "stranger@example.test",
-                                "password", "strangerPass123"
+                                "password", "Stranger@123"
                         ))))
                 .andExpect(status().isConflict());
 
@@ -717,7 +716,7 @@ class SecurityAndPublicApiIntegrationTest extends AbstractMySqlIntegrationTest {
                                 "fullName", "Stranger Bad Code",
                                 "phone", "9800011223",
                                 "email", "stranger2@example.test",
-                                "password", "strangerPass123",
+                                "password", "Stranger@123",
                                 "verificationJobNumber", walkInJobNumber,
                                 "verificationTrackingCode", "WRONG-TRACKING-CODE"
                         ))))
@@ -728,7 +727,7 @@ class SecurityAndPublicApiIntegrationTest extends AbstractMySqlIntegrationTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(Map.of(
                                 "email", "stranger@example.test",
-                                "password", "strangerPass123"))))
+                                "password", "Stranger@123"))))
                 .andExpect(status().isUnauthorized());
 
         mockMvc.perform(get("/api/customer/bookings/" + walkInJobNumber)
@@ -748,13 +747,13 @@ class SecurityAndPublicApiIntegrationTest extends AbstractMySqlIntegrationTest {
                                 "fullName", "Suresh Nair",
                                 "phone", "9800011223",
                                 "email", "suresh.walkin@example.test",
-                                "password", "sureshPass123",
+                                "password", "Suresh@123",
                                 "emailOtp", walkInEmailOtp.get("emailOtp"),
                                 "otpToken", walkInEmailOtp.get("otpToken"),
                                 "verificationTrackingCode", walkInTrackingCode
                         ))))
                 .andExpect(status().isCreated());
-        String walkInLinkedToken = loginAndGetToken("suresh.walkin@example.test", "sureshPass123");
+        String walkInLinkedToken = loginAndGetToken("suresh.walkin@example.test", "Suresh@123");
 
         MvcResult linkedBookings = mockMvc.perform(get("/api/customer/bookings")
                         .header(HttpHeaders.AUTHORIZATION, "Bearer " + walkInLinkedToken))
@@ -801,7 +800,7 @@ class SecurityAndPublicApiIntegrationTest extends AbstractMySqlIntegrationTest {
     }
 
     private String customer() throws Exception {
-        return "Bearer " + registerCustomerAndGetToken("Sam", "9000001001", "sam@example.test", "test-user-001");
+        return "Bearer " + registerCustomerAndGetToken("Sam", "9000001001", "sam@example.test", "TestUser@001");
     }
 
     private MockMultipartFile image(String key) throws Exception {
@@ -872,7 +871,7 @@ class SecurityAndPublicApiIntegrationTest extends AbstractMySqlIntegrationTest {
                     .andExpect(status().isOk()).andExpect(header().string("Content-Type", "image/jpeg"));
         }
         mockMvc.perform(get(photo)).andExpect(status().isUnauthorized());
-        String other = "Bearer " + registerCustomerAndGetToken("Jo", "9000001098", "jo@example.test", "test-user-002");
+        String other = "Bearer " + registerCustomerAndGetToken("Jo", "9000001098", "jo@example.test", "TestUser@002");
         mockMvc.perform(get(photo).header(HttpHeaders.AUTHORIZATION, other)).andExpect(status().isNotFound());
         mockMvc.perform(post("/api/job-cards/" + job.getId() + "/accept")
                         .header(HttpHeaders.AUTHORIZATION, bearer(tech1)).contentType(MediaType.APPLICATION_JSON)
@@ -885,7 +884,7 @@ class SecurityAndPublicApiIntegrationTest extends AbstractMySqlIntegrationTest {
     @Test
     void reviewsAreAlwaysPublicEditableAndVisibleInTechnicianProfile() throws Exception {
         String owner = customer();
-        String other = "Bearer " + registerCustomerAndGetToken("Jo", "9000001098", "jo@example.test", "test-user-002");
+        String other = "Bearer " + registerCustomerAndGetToken("Jo", "9000001098", "jo@example.test", "TestUser@002");
         var booking = mockMvc.perform(post("/api/public/requests").header(HttpHeaders.AUTHORIZATION, owner)
                         .contentType(MediaType.APPLICATION_JSON).content(objectMapper.writeValueAsString(twoProblems())))
                 .andExpect(status().isCreated()).andReturn();

@@ -3,10 +3,13 @@ package com.techvisit.controller;
 import com.techvisit.dto.publicapi.BookingCreatedResponse;
 import com.techvisit.dto.publicapi.CancelBookingRequest;
 import com.techvisit.dto.publicapi.CreatePublicBookingRequest;
+import com.techvisit.dto.publicapi.FeedbackRequest;
+import com.techvisit.dto.publicapi.FeedbackResponse;
 import com.techvisit.dto.publicapi.PublicTrackResponse;
 import com.techvisit.dto.publicapi.SlotOptionDto;
 import com.techvisit.security.SecurityUtils;
 import com.techvisit.service.PublicBookingService;
+import com.techvisit.service.SmtpRegistrationMailSender;
 import jakarta.validation.Valid;
 import java.time.LocalDate;
 import java.util.List;
@@ -30,6 +33,7 @@ import org.springframework.web.bind.annotation.RestController;
 public class PublicBookingController {
 
     private final PublicBookingService publicBookingService;
+    private final SmtpRegistrationMailSender mailSender;
 
     @GetMapping("/slots")
     public ResponseEntity<List<SlotOptionDto>> getAvailableSlots(
@@ -72,5 +76,13 @@ public class PublicBookingController {
         return ResponseEntity.ok()
                 .cacheControl(CacheControl.noStore())
                 .body(response);
+    }
+
+    @PostMapping("/feedback")
+    public ResponseEntity<FeedbackResponse> submitFeedback(@Valid @RequestBody FeedbackRequest request) {
+        mailSender.sendSupportFeedback(request);
+        return ResponseEntity.ok()
+                .cacheControl(CacheControl.noStore())
+                .body(new FeedbackResponse(true, "Thank you! Your message has been sent."));
     }
 }

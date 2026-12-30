@@ -5,4 +5,5 @@ export const environment: AppEnvironment = {
   appName: 'TechVisit',
   apiBaseUrl: 'https://device-repair-service-booking-syste-five.vercel.app/api',
   shopTimeZone: 'Asia/Kolkata',
+  supportEmail: 'support@techvisit.com',
 };

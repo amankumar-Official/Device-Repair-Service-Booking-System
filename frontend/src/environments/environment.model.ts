@@ -3,4 +3,5 @@ export interface AppEnvironment {
   readonly appName: string;
   readonly apiBaseUrl: string;
   readonly shopTimeZone: string;
+  readonly supportEmail: string;
 }

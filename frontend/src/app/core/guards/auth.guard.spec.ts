@@ -86,7 +86,7 @@ describe('Route Guards', () => {
         fullName: 'Ananya Sharma',
         phone: '9876543210',
         email: 'ananya@example.test',
-        password: 'password123',
+        password: 'Password@123',
         emailOtp: '482915',
         otpToken: 'signed-email-otp-token',
       })
@@ -98,7 +98,7 @@ describe('Route Guards', () => {
     });
     expect(authService.isAuthenticated()).toBe(false);
 
-    authService.login({ email: 'ananya@example.test', password: 'password123' }).subscribe();
+    authService.login({ email: 'ananya@example.test', password: 'Password@123' }).subscribe();
     httpMock.expectOne('/api/auth/login').flush({
       token: 'cust-tok',
       email: 'ananya@example.test',

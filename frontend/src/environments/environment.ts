@@ -5,4 +5,5 @@ export const environment: AppEnvironment = {
   appName: 'TechVisit',
   apiBaseUrl: '/api',
   shopTimeZone: 'Asia/Kolkata',
+  supportEmail: 'support@techvisit.com',
 };

@@ -52,6 +52,34 @@ export const routes: Routes = [
       import('./features/public-track/track-page.component').then((m) => m.TrackPageComponent),
   },
   {
+    path: 'about',
+    title: 'TechVisit — About Us',
+    data: { topic: 'about' },
+    loadComponent: () =>
+      import('./features/info/info-page.component').then((m) => m.InfoPageComponent),
+  },
+  {
+    path: 'help',
+    title: 'TechVisit — Help & Feedback',
+    data: { topic: 'help' },
+    loadComponent: () =>
+      import('./features/info/info-page.component').then((m) => m.InfoPageComponent),
+  },
+  {
+    path: 'privacy-policy',
+    title: 'TechVisit — Privacy Policy',
+    data: { topic: 'privacy' },
+    loadComponent: () =>
+      import('./features/info/info-page.component').then((m) => m.InfoPageComponent),
+  },
+  {
+    path: 'terms',
+    title: 'TechVisit — Terms & Service Policy',
+    data: { topic: 'terms' },
+    loadComponent: () =>
+      import('./features/info/info-page.component').then((m) => m.InfoPageComponent),
+  },
+  {
     path: 'workbench',
     title: 'TechVisit — Technician Workbench',
     canActivate: [roleGuard('TECHNICIAN')],

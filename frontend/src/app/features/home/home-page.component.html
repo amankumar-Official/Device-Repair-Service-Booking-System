@@ -151,14 +151,5 @@
       }
     </div>
   </section>
-  <footer class="tv-footer">
-    <div class="wrap footer">
-      <span><img src="/images/mark.svg" alt="" width="28" height="32" />TechVisit</span>
-      <a routerLink="/track">Track repair</a>
-      @if (!authService.isAuthenticated()) {
-        <a routerLink="/login" data-testid="home-login-btn">Staff sign in</a>
-      }
-      <a routerLink="/" fragment="faq">FAQs</a>
-    </div>
-  </footer>
+  <app-site-footer />
 </div>

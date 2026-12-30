@@ -104,6 +104,45 @@ describe('App Shell', () => {
     expect(compiled.querySelector('.tv-logout-btn')).toBeNull();
   });
 
+  it('switches cleanly from signup back to sign-in when clicking the top-right Sign In button and updates device selection reactively', async () => {
+    const router = TestBed.inject(Router);
+    const fixture = TestBed.createComponent(App);
+
+    await router.navigateByUrl('/login?device=MOBILE');
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const compiled = fixture.nativeElement as HTMLElement;
+
+    expect(compiled.querySelector('h1')?.textContent?.trim()).toBe('Welcome back');
+    expect(compiled.textContent).toContain('Mobile phone repair');
+
+    (compiled.querySelector('[data-testid="switch-to-register-btn"]') as HTMLButtonElement).click();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(router.url).toBe('/register?device=MOBILE');
+    expect(compiled.querySelector('h1')?.textContent?.trim()).toBe('Create your account');
+
+    (compiled.querySelector('a.tv-nav-cta') as HTMLAnchorElement).click();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(router.url).toBe('/login');
+    expect(compiled.querySelector('h1')?.textContent?.trim()).toBe('Welcome back');
+
+    await router.navigateByUrl('/register?device=MOBILE');
+    await fixture.whenStable();
+    fixture.detectChanges();
+    (compiled.querySelector('[data-testid="switch-to-login-btn"]') as HTMLButtonElement).click();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(router.url).toBe('/login?device=MOBILE');
+    expect(compiled.querySelector('h1')?.textContent?.trim()).toBe('Welcome back');
+
+    await router.navigateByUrl('/login?device=LAPTOP');
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(compiled.textContent).toContain('Laptop repair');
+  });
+
   it('displays staff badge, logout button, and global loading progress bar when active', async () => {
     const authService = TestBed.inject(AuthService);
     const httpMock = TestBed.inject(HttpTestingController);

@@ -84,7 +84,13 @@
       [mode]="isHandset() ? 'over' : 'side'"
       [opened]="drawerOpened()"
       (openedChange)="onDrawerOpenedChange(drawer.opened)"
-      [attr.aria-label]="showStaffShell() ? 'Staff navigation drawer' : 'Navigation drawer'"
+      [attr.aria-label]="
+        authService.session()?.role === 'CUSTOMER'
+          ? 'Customer navigation drawer'
+          : showStaffShell()
+            ? 'Staff navigation drawer'
+            : 'Navigation drawer'
+      "
     >
       <mat-nav-list>
         @if (!authService.isAuthenticated() && isHandset()) {

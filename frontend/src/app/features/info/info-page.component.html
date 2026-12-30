@@ -1,0 +1,134 @@
+<div class="tv-info-shell">
+  @if (topic() === 'help') {
+    <section class="tv-minimal-page">
+      <div class="tv-narrow-wrap">
+        <h1>Help &amp; feedback</h1>
+        <p class="tv-help-lede">
+          Questions, suggestions or issues &mdash; we&rsquo;d love to hear from you. Or email
+          <a [href]="'mailto:' + config.supportEmail">{{ config.supportEmail }}</a
+          >.
+        </p>
+
+        <h2 class="tv-section-heading">FAQs</h2>
+        <div class="tv-faq-list">
+          @for (item of helpFaqs; track item.question) {
+            <details class="tv-faq-item">
+              <summary>{{ item.question }}</summary>
+              <p>{{ item.answer }}</p>
+            </details>
+          }
+        </div>
+
+        <h2 class="tv-section-heading">Get in touch</h2>
+        @if (submitSuccess(); as msg) {
+          <div class="tv-alert tv-alert--success" role="status" data-testid="feedback-success">
+            {{ msg }}
+          </div>
+        }
+        @if (submitError(); as err) {
+          <div class="tv-alert tv-alert--error" role="alert" data-testid="feedback-error">
+            {{ err }}
+          </div>
+        }
+
+        <form class="tv-contact-form" [formGroup]="feedbackForm" (ngSubmit)="onSubmitFeedback()">
+          <div class="tv-form-row">
+            <input
+              id="help-name"
+              name="name"
+              type="text"
+              formControlName="name"
+              placeholder="Your name"
+              aria-label="Your name"
+              autocomplete="name"
+            />
+            <input
+              id="help-email"
+              name="email"
+              type="email"
+              formControlName="email"
+              placeholder="Your email"
+              aria-label="Your email"
+              autocomplete="email"
+            />
+          </div>
+          <select
+            id="help-category"
+            name="category"
+            formControlName="category"
+            aria-label="Inquiry type"
+          >
+            @for (cat of categories; track cat) {
+              <option [value]="cat">{{ cat }}</option>
+            }
+          </select>
+          <input
+            id="help-subject"
+            name="subject"
+            type="text"
+            formControlName="subject"
+            placeholder="Subject"
+            aria-label="Subject"
+          />
+          <textarea
+            id="help-message"
+            name="message"
+            rows="6"
+            formControlName="message"
+            placeholder="Your message..."
+            aria-label="Your message"
+          ></textarea>
+          <button
+            type="submit"
+            class="tv-send-btn"
+            data-testid="feedback-submit-btn"
+            [disabled]="submitting()"
+          >
+            {{ submitting() ? 'SENDING...' : 'SEND MESSAGE' }}
+          </button>
+        </form>
+      </div>
+    </section>
+  } @else {
+    <section class="tv-info-hero">
+      <div class="tv-info-wrap">
+        <a class="tv-info-back" routerLink="/">
+          <mat-icon aria-hidden="true">arrow_back</mat-icon>
+          <span>Back to Home</span>
+        </a>
+        <h1>{{ content().title }}</h1>
+        <p class="tv-info-summary">{{ content().summary }}</p>
+        <div class="tv-info-actions">
+          <a mat-flat-button color="primary" routerLink="/" fragment="devices">Explore Services</a>
+          <a mat-stroked-button routerLink="/track">Track Repair</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="tv-info-body">
+      <div class="tv-info-wrap">
+        @if (topic() === 'about') {
+          <p class="tv-about-story">
+            We built TechVisit to replace phone-tag scheduling and paper job cards with a single,
+            reliable service experience. Report every issue in one booking, follow live progress on
+            each problem, approve quotes securely with an OTP, and receive a clear itemized bill
+            when the visit wraps up.
+          </p>
+        }
+        <div class="tv-info-grid">
+          @for (section of content().sections; track section.heading) {
+            <mat-card appearance="outlined" class="tv-info-card">
+              <div class="tv-info-card-icon">
+                <mat-icon aria-hidden="true">{{ section.icon }}</mat-icon>
+              </div>
+              <h2>{{ section.heading }}</h2>
+              <p>{{ section.body }}</p>
+            </mat-card>
+          }
+        </div>
+      </div>
+    </section>
+  }
+
+  <app-site-footer />
+</div>

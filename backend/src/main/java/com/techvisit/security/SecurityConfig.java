@@ -80,6 +80,7 @@ public class SecurityConfig {
                     auth.requestMatchers(HttpMethod.OPTIONS, "/**").permitAll();
                     auth.requestMatchers(HttpMethod.GET, "/api/public/slots").permitAll();
                     auth.requestMatchers(HttpMethod.GET, "/api/public/reviews").permitAll();
+                    auth.requestMatchers(HttpMethod.POST, "/api/public/feedback").permitAll();
                     auth.requestMatchers(HttpMethod.GET, "/api/reviews").authenticated();
                     auth.requestMatchers(HttpMethod.POST, "/api/reviews/*/vote").authenticated();
                     auth.requestMatchers(HttpMethod.GET, "/api/repair-photos/*/*").hasAnyRole("ADMIN", "TECHNICIAN", "CUSTOMER");

@@ -137,28 +137,6 @@ details[open] mat-icon {
 details p {
   margin: 0 32px 24px 0;
 }
-.tv-footer {
-  border-top: 1px solid #dfe6f2;
-}
-.footer,
-.footer span {
-  display: flex;
-  align-items: center;
-}
-.footer {
-  flex-wrap: wrap;
-  padding-block: 26px;
-  font-size: 0.95rem;
-  gap: 24px;
-}
-.footer span {
-  font-size: 1.32rem;
-  letter-spacing: -0.045em;
-  font-weight: 700;
-  gap: 6px;
-  margin-right: auto;
-}
-.footer a:hover,
 summary:hover,
 .faq a:hover {
   color: var(--accent);
@@ -202,12 +180,6 @@ summary:hover,
   }
   .faq a {
     margin-top: 12px;
-  }
-  .footer {
-    gap: 16px;
-  }
-  .footer span {
-    width: 100%;
   }
 }
 @container (max-width: 480px) {

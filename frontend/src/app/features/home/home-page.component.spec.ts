@@ -38,7 +38,7 @@ describe('HomePageComponent', () => {
     expect(el.textContent).toContain('at your doorstep.');
     expect(el.textContent).toContain('Mobile phone');
     expect(el.textContent).toContain('Frequently asked');
-    expect(el.querySelector('[data-testid="home-login-btn"]')).not.toBeNull();
+    expect(el.querySelector('[data-testid="home-login-btn"]')).toBeNull();
     expect(el.querySelector('[data-testid="home-start-btn"]')).not.toBeNull();
     expect(el.querySelector('[data-testid="home-track-btn"]')).not.toBeNull();
     expect(el.querySelector('#devices')).not.toBeNull();

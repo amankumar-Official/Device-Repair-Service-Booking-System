@@ -88,6 +88,9 @@ public class RateLimitingFilter extends OncePerRequestFilter {
         String path = request.getRequestURI();
         String method = request.getMethod();
 
+        if (HttpMethod.POST.matches(method) && "/api/public/feedback".equals(path)) {
+            return new RuleMatch("public-feedback", Math.max(5, properties.getRateLimit().getPublicRequestsPerMinute() / 2));
+        }
         if (HttpMethod.POST.matches(method)
                 && ("/api/public/requests".equals(path) || "/api/customer/bookings".equals(path))) {
             return new RuleMatch("public-requests", properties.getRateLimit().getPublicRequestsPerMinute());

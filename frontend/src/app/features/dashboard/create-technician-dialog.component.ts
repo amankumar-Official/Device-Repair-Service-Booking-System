@@ -6,6 +6,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { TechnicianSummaryDto } from '../../core/models';
 import { AdminApiService, NotificationService } from '../../core/services';
+import { STANDARD_PASSWORD_HINT, strongPasswordValidator } from '../../shared/utils/formatters';
 
 @Component({
   selector: 'app-create-technician-dialog',
@@ -27,7 +28,7 @@ import { AdminApiService, NotificationService } from '../../core/services';
       <form [formGroup]="form" class="tv-dialog-form" novalidate>
         <mat-form-field appearance="outline">
           <mat-label>Full Name</mat-label>
-          <input matInput formControlName="fullName" maxlength="120" />
+          <input matInput formControlName="fullName" maxlength="120" autocomplete="name" />
           @if (form.controls.fullName.hasError('required')) {
             <mat-error>Full name is required.</mat-error>
           }
@@ -35,7 +36,7 @@ import { AdminApiService, NotificationService } from '../../core/services';
 
         <mat-form-field appearance="outline">
           <mat-label>Staff Email</mat-label>
-          <input matInput type="email" formControlName="email" maxlength="180" />
+          <input matInput type="email" formControlName="email" maxlength="180" autocomplete="email" />
           @if (form.controls.email.hasError('required')) {
             <mat-error>Staff email is required.</mat-error>
           } @else if (form.controls.email.hasError('email')) {
@@ -43,13 +44,23 @@ import { AdminApiService, NotificationService } from '../../core/services';
           }
         </mat-form-field>
 
-        <mat-form-field appearance="outline">
-          <mat-label>Initial Password (min 8 chars)</mat-label>
-          <input matInput type="password" formControlName="password" maxlength="100" />
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-label>Initial Password</mat-label>
+          <input
+            matInput
+            type="password"
+            formControlName="password"
+            maxlength="100"
+            autocomplete="new-password"
+          />
+          <mat-hint>{{ passwordHint }}</mat-hint>
           @if (form.controls.password.hasError('required')) {
             <mat-error>Initial password is required.</mat-error>
-          } @else if (form.controls.password.hasError('minlength')) {
-            <mat-error>Password must be at least 8 characters.</mat-error>
+          } @else if (
+            form.controls.password.hasError('minlength') ||
+            form.controls.password.hasError('weakPassword')
+          ) {
+            <mat-error>{{ passwordHint }}</mat-error>
           }
         </mat-form-field>
 
@@ -95,13 +106,19 @@ export class CreateTechnicianDialogComponent {
   private readonly adminApi = inject(AdminApiService);
   private readonly notifications = inject(NotificationService);
 
+  protected readonly passwordHint = STANDARD_PASSWORD_HINT;
   protected readonly saving = signal<boolean>(false);
   protected readonly errorMsg = signal<string | null>(null);
 
   readonly form = this.fb.group({
     fullName: this.fb.control('', [Validators.required, Validators.maxLength(120)]),
     email: this.fb.control('', [Validators.required, Validators.email, Validators.maxLength(180)]),
-    password: this.fb.control('', [Validators.required, Validators.minLength(8), Validators.maxLength(100)]),
+    password: this.fb.control('', [
+      Validators.required,
+      Validators.minLength(8),
+      Validators.maxLength(100),
+      strongPasswordValidator(),
+    ]),
     specialty: this.fb.control('', [Validators.maxLength(150)]),
   });
 

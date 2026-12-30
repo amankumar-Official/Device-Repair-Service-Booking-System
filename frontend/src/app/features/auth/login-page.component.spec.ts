@@ -88,6 +88,13 @@ describe('Booking sign-in', () => {
       confirmPassword: 'password123',
       verificationTrackingCode: '',
     });
+    expect(component.registerForm.controls.password.hasError('weakPassword')).toBe(true);
+
+    component.registerForm.patchValue({
+      password: 'Password@123',
+      confirmPassword: 'Password@123',
+    });
+    expect(component.registerForm.controls.password.valid).toBe(true);
 
     const hostEl = fixture.nativeElement as HTMLElement;
     expect(hostEl.querySelector('input[formControlName="verificationJobNumber"]')).toBeNull();
@@ -180,7 +187,7 @@ describe('Booking sign-in', () => {
       fullName: 'Riya Mehta',
       phone: '9876543210',
       email: 'riya@example.test',
-      password: 'password123',
+      password: 'Password@123',
       emailOtp: '482915',
       otpToken: 'signed-otp-token-2',
       verificationTrackingCode: null,
@@ -191,7 +198,10 @@ describe('Booking sign-in', () => {
       role: 'CUSTOMER',
     });
 
-    expect(navigate).toHaveBeenCalledWith(['/login'], { queryParams: query });
+    expect(navigate).toHaveBeenCalledWith(['/login'], {
+      queryParams: query,
+      state: { prefillEmail: 'riya@example.test' },
+    });
     http.verify();
   });
 });
