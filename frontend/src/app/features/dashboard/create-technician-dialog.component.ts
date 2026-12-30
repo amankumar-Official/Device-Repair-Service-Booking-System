@@ -44,7 +44,11 @@ import { STANDARD_PASSWORD_HINT, strongPasswordValidator } from '../../shared/ut
           }
         </mat-form-field>
 
-        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-form-field
+          appearance="outline"
+          subscriptSizing="dynamic"
+          class="tv-password-field"
+        >
           <mat-label>Initial Password</mat-label>
           <input
             matInput
@@ -79,15 +83,19 @@ import { STANDARD_PASSWORD_HINT, strongPasswordValidator } from '../../shared/ut
   `,
   styles: `
     .tv-tech-dialog {
-      min-width: min(420px, calc(100vw - 64px));
       width: 100%;
+      box-sizing: border-box;
     }
 
     .tv-dialog-form {
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 14px;
       padding-top: 8px;
+    }
+
+    .tv-password-field ::ng-deep .mat-mdc-form-field-subscript-wrapper {
+      min-height: 36px;
     }
 
     .tv-err-box {

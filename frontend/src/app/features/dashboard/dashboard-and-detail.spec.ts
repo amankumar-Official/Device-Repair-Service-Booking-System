@@ -479,7 +479,7 @@ describe('Staff Login, Admin Dashboard, Phone Intake & Technician Controls', () 
     expect(component.form.controls.visitStart.value).toBe('2026-12-21T08:30:00Z');
   });
 
-  it('displays Expired Requests card count, filters /api/job-cards?expired=true, and renders empty state cleanly', async () => {
+  it('displays uniform non-clickable KPI cards including Expired Requests count', async () => {
     const fixture = TestBed.createComponent(DashboardPageComponent);
     fixture.detectChanges();
 
@@ -504,71 +504,21 @@ describe('Staff Login, Admin Dashboard, Phone Intake & Technician Controls', () 
     fixture.detectChanges();
 
     const host = fixture.nativeElement as HTMLElement;
+    const cards = Array.from(host.querySelectorAll<HTMLElement>('.tv-kpi-card'));
+    expect(cards.length).toBe(6);
+    for (const card of cards) {
+      expect(card.getAttribute('role')).toBeNull();
+      expect(card.getAttribute('tabindex')).toBeNull();
+    }
+
     const expiredCard = host.querySelector<HTMLElement>('[data-testid="expired-requests-card"]')!;
     expect(expiredCard.textContent).toContain('Expired Requests');
     expect(expiredCard.textContent).toContain('2');
 
-    // Click Expired Requests -> fetches ?expired=true and displays expired rows
+    // Clicking any KPI card must not trigger any filter request
     expiredCard.click();
-    const expiredListReq = httpMock.expectOne(
-      (r) => r.url === '/api/job-cards' && r.params.get('expired') === 'true',
-    );
-    expiredListReq.flush({
-      items: [
-        {
-          id: 90,
-          jobNumber: 'TV-2026-0090',
-          deviceType: 'MOBILE',
-          deviceBrandModel: 'Pixel 8',
-          status: 'OPEN',
-          expired: true,
-          area: 'Indiranagar',
-          city: 'Bengaluru',
-          visitStart: '2026-12-10T04:30:00Z',
-          visitEnd: '2026-12-10T06:30:00Z',
-          technician: null,
-          contactName: 'Ananya Sharma',
-          customerPhone: '+919876543210',
-          issueCount: 1,
-          estimatedCost: null,
-          totalCost: 0,
-          createdAt: '2026-12-09T10:00:00Z',
-          updatedAt: '2026-12-09T10:00:00Z',
-          version: 0,
-        },
-      ],
-      page: 0,
-      size: 20,
-      totalElements: 1,
-      totalPages: 1,
-    });
-    await fixture.whenStable();
     fixture.detectChanges();
-
-    expect(host.querySelector('[data-testid="expired-filter-chip"]')).not.toBeNull();
-    expect(host.textContent).toContain('TV-2026-0090');
-    expect(host.textContent).toContain('Visit Window Missed');
-
-    // Toggle off & back on returning 0 items -> clear empty state shown
-    expiredCard.click();
-    httpMock
-      .expectOne((r) => r.url === '/api/job-cards' && !r.params.has('expired'))
-      .flush({ items: [], page: 0, size: 20, totalElements: 0, totalPages: 0 });
-    expiredCard.click();
-    httpMock
-      .expectOne((r) => r.url === '/api/job-cards' && r.params.get('expired') === 'true')
-      .flush({ items: [], page: 0, size: 20, totalElements: 0, totalPages: 0 });
-    await fixture.whenStable();
-    fixture.detectChanges();
-
-    expect(host.textContent).toContain('No expired open requests awaiting action.');
-
-    host.querySelector<HTMLButtonElement>('[data-testid="clear-expired-filter"]')!.click();
-    httpMock
-      .expectOne((r) => r.url === '/api/job-cards' && !r.params.has('expired'))
-      .flush({ items: [], page: 0, size: 20, totalElements: 0, totalPages: 0 });
-    await fixture.whenStable();
-    fixture.detectChanges();
+    httpMock.expectNone((r) => r.url === '/api/job-cards');
     expect(host.querySelector('[data-testid="expired-filter-chip"]')).toBeNull();
   });
 });
